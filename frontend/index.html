@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KubeRunner</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>KubeRunner</h1>
+      <p>云原生自动化测试执行平台</p>
+    </header>
+
+    <div class="card">
+      <h2>触发测试任务</h2>
+      <form id="task-form">
+        <div class="form-group">
+          <label for="type">测试类型</label>
+          <select id="type" name="type" required>
+            <option value="api_test">API 测试</option>
+            <option value="unit_test">单元测试</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="base-url">BASE_URL</label>
+          <input type="url" id="base-url" name="base-url" value="https://httpbin.org" placeholder="https://staging.example.com">
+        </div>
+        <div class="form-group">
+          <label for="api-key">API_KEY（可选）</label>
+          <input type="text" id="api-key" name="api-key" placeholder="abc123">
+        </div>
+        <button type="submit" id="submit-btn">执行测试</button>
+        <p id="form-error" class="error-msg hidden"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>任务列表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>类型</th>
+            <th>状态</th>
+            <th>创建时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="task-list">
+          <tr><td colspan="5">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createTask, listTasks, deleteTask } from "/static/js/api.js";
+
+    const form = document.getElementById("task-form");
+    const taskList = document.getElementById("task-list");
+    const formError = document.getElementById("form-error");
+    const submitBtn = document.getElementById("submit-btn");
+
+    function statusBadge(status) {
+      return `<span class="badge badge-${status}">${status}</span>`;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "-";
+      return new Date(iso).toLocaleString("zh-CN");
+    }
+
+    async function loadTasks() {
+      try {
+        const data = await listTasks();
+        if (data.items.length === 0) {
+          taskList.innerHTML = '<tr><td colspan="5">暂无任务</td></tr>';
+          return;
+        }
+        taskList.innerHTML = data.items.map((task) => `
+          <tr>
+            <td title="${task.id}">${task.id.slice(0, 8)}...</td>
+            <td>${task.type}</td>
+            <td>${statusBadge(task.status)}</td>
+            <td>${formatTime(task.created_at)}</td>
+            <td>
+              <a class="btn btn-secondary" href="/task.html?id=${task.id}" style="padding:0.3rem 0.75rem;font-size:0.8rem;">查看</a>
+              <button class="btn btn-danger" style="padding:0.3rem 0.75rem;font-size:0.8rem;" data-delete="${task.id}">删除</button>
+            </td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        taskList.innerHTML = `<tr><td colspan="5">加载失败: ${err.message}</td></tr>`;
+      }
+    }
+
+    taskList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-delete]");
+      if (!btn) return;
+      if (!confirm("确认删除该任务？")) return;
+      try {
+        await deleteTask(btn.dataset.delete);
+        await loadTasks();
+      } catch (err) {
+        alert(`删除失败: ${err.message}`);
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formError.classList.add("hidden");
+      submitBtn.disabled = true;
+      try {
+        const envVars = { BASE_URL: document.getElementById("base-url").value };
+        const apiKey = document.getElementById("api-key").value;
+        if (apiKey) envVars.API_KEY = apiKey;
+
+        const task = await createTask({
+          type: document.getElementById("type").value,
+          env_vars: envVars,
+        });
+        window.location.href = `/task.html?id=${task.id}`;
+      } catch (err) {
+        formError.textContent = err.message;
+        formError.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    loadTasks();
+    setInterval(loadTasks, 5000);
+  </script>
+</body>
+</html>

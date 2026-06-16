@@ -1,0 +1,224 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0f1419;
+  color: #e7e9ea;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+header {
+  margin-bottom: 2rem;
+}
+
+header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1d9bf0;
+}
+
+header p {
+  color: #8b98a5;
+  margin-top: 0.25rem;
+}
+
+.card {
+  background: #1a1f26;
+  border: 1px solid #2f3336;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.card h2 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: #e7e9ea;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  font-size: 0.875rem;
+  color: #8b98a5;
+  margin-bottom: 0.35rem;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  background: #0f1419;
+  border: 1px solid #2f3336;
+  border-radius: 8px;
+  color: #e7e9ea;
+  font-size: 0.95rem;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #1d9bf0;
+}
+
+button,
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.25rem;
+  background: #1d9bf0;
+  color: #fff;
+  border: none;
+  border-radius: 9999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button:hover,
+.btn:hover {
+  background: #1a8cd8;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-danger {
+  background: #f4212e;
+}
+
+.btn-danger:hover {
+  background: #dc1e28;
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid #2f3336;
+  color: #e7e9ea;
+}
+
+.btn-secondary:hover {
+  background: #2f3336;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.75rem;
+  border-bottom: 1px solid #2f3336;
+  font-size: 0.9rem;
+}
+
+th {
+  color: #8b98a5;
+  font-weight: 500;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.badge-pending { background: #3d5466; color: #8b98a5; }
+.badge-running { background: #1a3a52; color: #1d9bf0; }
+.badge-success { background: #0d3d2e; color: #00ba7c; }
+.badge-failed { background: #3d1a1a; color: #f4212e; }
+.badge-error { background: #3d2a1a; color: #ff7a00; }
+
+#log-output {
+  background: #0f1419;
+  border: 1px solid #2f3336;
+  border-radius: 8px;
+  padding: 1rem;
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  max-height: 60vh;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.meta-item label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.meta-item span {
+  display: block;
+  font-size: 0.95rem;
+  color: #e7e9ea;
+  word-break: break-all;
+}
+
+.summary-box {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #0f1419;
+  border-radius: 8px;
+}
+
+.summary-item {
+  text-align: center;
+}
+
+.summary-item .value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.summary-item .label {
+  font-size: 0.75rem;
+  color: #8b98a5;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.error-msg {
+  color: #f4212e;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.hidden {
+  display: none;
+}

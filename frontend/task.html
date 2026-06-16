@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>任务详情 - KubeRunner</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>任务详情</h1>
+      <p><a href="/" style="color:#1d9bf0;text-decoration:none;">&larr; 返回列表</a></p>
+    </header>
+
+    <div class="card" id="task-meta">
+      <div class="meta-grid">
+        <div class="meta-item">
+          <label>任务 ID</label>
+          <span id="task-id">-</span>
+        </div>
+        <div class="meta-item">
+          <label>类型</label>
+          <span id="task-type">-</span>
+        </div>
+        <div class="meta-item">
+          <label>状态</label>
+          <span id="task-status">-</span>
+        </div>
+        <div class="meta-item">
+          <label>Job 名称</label>
+          <span id="task-job">-</span>
+        </div>
+      </div>
+      <div id="error-box" class="error-msg hidden"></div>
+      <div id="summary-box" class="summary-box hidden">
+        <div class="summary-item">
+          <div class="value" id="sum-total">0</div>
+          <div class="label">总计</div>
+        </div>
+        <div class="summary-item">
+          <div class="value" id="sum-passed" style="color:#00ba7c;">0</div>
+          <div class="label">通过</div>
+        </div>
+        <div class="summary-item">
+          <div class="value" id="sum-failed" style="color:#f4212e;">0</div>
+          <div class="label">失败</div>
+        </div>
+        <div class="summary-item">
+          <div class="value" id="sum-error" style="color:#ff7a00;">0</div>
+          <div class="label">错误</div>
+        </div>
+      </div>
+      <div class="actions">
+        <a id="report-link" class="btn hidden" href="#">下载报告</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>实时日志</h2>
+      <pre id="log-output"></pre>
+    </div>
+  </div>
+
+  <script type="module">
+    import { getTask } from "/static/js/api.js";
+    import { connectTaskStream } from "/static/js/sse.js";
+
+    const params = new URLSearchParams(window.location.search);
+    const taskId = params.get("id");
+    const logOutput = document.getElementById("log-output");
+
+    if (!taskId) {
+      logOutput.textContent = "缺少任务 ID";
+    } else {
+      init(taskId);
+    }
+
+    function statusBadge(status) {
+      return `<span class="badge badge-${status}">${status}</span>`;
+    }
+
+    function appendLog(line) {
+      logOutput.textContent += line + "\n";
+      logOutput.scrollTop = logOutput.scrollHeight;
+    }
+
+    function showSummary(summary) {
+      if (!summary) return;
+      document.getElementById("summary-box").classList.remove("hidden");
+      document.getElementById("sum-total").textContent = summary.total;
+      document.getElementById("sum-passed").textContent = summary.passed;
+      document.getElementById("sum-failed").textContent = summary.failed;
+      document.getElementById("sum-error").textContent = summary.error;
+    }
+
+    function showReportLink() {
+      const link = document.getElementById("report-link");
+      link.href = `/api/tasks/${taskId}/report`;
+      link.classList.remove("hidden");
+    }
+
+    async function init(id) {
+      try {
+        const task = await getTask(id);
+        document.getElementById("task-id").textContent = task.id;
+        document.getElementById("task-type").textContent = task.type;
+        document.getElementById("task-status").innerHTML = statusBadge(task.status);
+        document.getElementById("task-job").textContent = task.k8s_job_name || "-";
+
+        if (task.error_message) {
+          const errBox = document.getElementById("error-box");
+          errBox.textContent = task.error_message;
+          errBox.classList.remove("hidden");
+        }
+
+        if (task.summary) showSummary(task.summary);
+        if (["success", "failed"].includes(task.status)) showReportLink();
+      } catch (err) {
+        logOutput.textContent = `加载任务失败: ${err.message}`;
+        return;
+      }
+
+      connectTaskStream(id, {
+        onLog: appendLog,
+        onStatus: (status) => {
+          document.getElementById("task-status").innerHTML = statusBadge(status);
+        },
+        onDone: (data) => {
+          document.getElementById("task-status").innerHTML = statusBadge(data.status);
+          if (data.summary) showSummary(data.summary);
+          if (["success", "failed"].includes(data.status)) showReportLink();
+        },
+        onError: (err) => appendLog(`[error] ${err.message}`),
+      });
+    }
+  </script>
+</body>
+</html>
